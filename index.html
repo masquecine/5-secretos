@@ -891,7 +891,8 @@ const CONFIG = {
   claveCodigo: "mqc_leadmagnet_codigo",
   claveMemoria: "mqc_leadmagnet_v1",
   claveOrigen: "mqc_leadmagnet_origen",
-  version: "1.2"
+  trackUrl: "https://mqc-api.moisesramos-mentor.workers.dev/api/lm-track",
+  version: "1.3"
 };
 
 /* ---------- utilidades ---------- */
@@ -924,11 +925,30 @@ function nuevoCodigo(){
 }
 let CODIGO = leerLS(CONFIG.claveCodigo);
 if (!/^LM-[A-Z0-9]{6}$/.test(CODIGO || "")){ CODIGO = nuevoCodigo(); guardarLS(CONFIG.claveCodigo, CODIGO); }
+function trackLm(event, extra = {}){
+  if (DIRECTO) return;
+  try{
+    const codigo = CODIGO || leerLS(CONFIG.claveCodigo);
+    const origen = ORIGEN || leerLS(CONFIG.claveOrigen) || "leadmagnet";
+    const payload = Object.assign({ codigo, origen, event }, extra);
+    const body = JSON.stringify(payload);
+    const enviado = typeof navigator.sendBeacon === "function" && navigator.sendBeacon(CONFIG.trackUrl, new Blob([body], { type: "text/plain" }));
+    if (!enviado){
+      fetch(CONFIG.trackUrl, { method: "POST", body, keepalive: true }).catch(() => {});
+    }
+  }catch(e){}
+}
 function urlTest(){
   const u = CONFIG.urlCualificador;
   return u + (u.indexOf("?") === -1 ? "?" : "&") + "origen=" + encodeURIComponent(ORIGEN) + "&codigo=" + encodeURIComponent(CODIGO);
 }
-$$(".cta-link").forEach(a => a.href = urlTest());
+$$(".cta-link").forEach(a => {
+  a.href = urlTest();
+  a.addEventListener("click", () => {
+    const detail = a.closest("#flotante") ? "flotante" : (a.closest(".pd") ? "pd" : "cta_final");
+    trackLm("cta", { detail });
+  });
+});
 $$(".minutos").forEach(s => s.textContent = CONFIG.minutos);
 $("#version").textContent = "Versión " + CONFIG.version;
 
@@ -948,6 +968,7 @@ function abrir(n, opts={}){
   if (n < 1 || n > TOTAL) return;
   const sec = $("#s" + n);
   if (!sec) return;
+  trackLm("step", { step: n });
   if (!sec.classList.contains("abierta")){
     sec.classList.add("abierta");
     if (n === 3 || n === 6) cargarYT();
@@ -984,7 +1005,7 @@ function actualizarPie(){
   pie.classList.toggle("corto", !completo);
 }
 function descubrir(i){
-  if (!S.sec[i]){ S.sec[i] = 1; guardar(); }
+  if (!S.sec[i]){ S.sec[i] = 1; guardar(); trackLm("secret", { secretIndex: i }); }
   actualizarBarra();
 }
 function mostrar(el){ if (el) el.classList.remove("oculto"); }
@@ -1231,9 +1252,10 @@ $$("#cDur button").forEach(b => b.addEventListener("click", () => { S.cd = b.dat
 $$("#cPlat button").forEach(b => b.addEventListener("click", () => { S.cp = b.dataset.v; guardar(); pintarCalc(); }));
 $("#cCuota").addEventListener("input", e => { S.cc = e.target.value.replace(/[^0-9.,]/g, "").slice(0, 7); e.target.value = S.cc; guardar(); });
 const fmt = n => n.toLocaleString("es-ES", { maximumFractionDigits: 0 });
-function calcular(){
+function calcular(desdeRestaurar){
   if (S.cn < 1 || !S.cd || !S.cp) return;
   S.cr = 1; guardar();
+  if (!desdeRestaurar) trackLm("calc");
   const pelis = S.cn * 52;
   const mas = S.cd === "2+";
   const horasPeli = mas ? 2 : parseFloat(S.cd);
@@ -1315,6 +1337,7 @@ function cargarTally(){
 }
 function formEnviado(){
   S.fe = 1; guardar();
+  trackLm("tally");
   ocultar($("#tallyCaja")); ocultar($("#formPlanB"));
   mostrar($("#formGracias"));
   abrir(12);
@@ -1324,8 +1347,9 @@ window.addEventListener("message", e => {
   const d = typeof e.data === "string" ? e.data : JSON.stringify(e.data || "");
   if (d.indexOf("Tally.FormSubmitted") !== -1 && !S.fe) formEnviado();
 });
-function marcasListas(){
+function marcasListas(desdeRestaurar){
   S.ml = 1; guardar();
+  if (!desdeRestaurar) trackLm("diagnostico");
   $("#marcas").classList.add("bloq");
   ocultar($("#mListo"));
   if (DIRECTO){ abrir(12); return; }   // en modo directo no se envía nada
@@ -1337,7 +1361,10 @@ $("#mListo").addEventListener("click", () => {
   marcasListas();
   if (!DIRECTO) setTimeout(() => $("#formBox").scrollIntoView({ behavior:"smooth", block:"start" }), 80);
 });
-$("#formPlanB").addEventListener("click", () => abrir(12));
+$("#formPlanB").addEventListener("click", () => {
+  trackLm("plan_b");
+  abrir(12);
+});
 
 /* =========================================================
    BOTÓN FLOTANTE
@@ -1406,9 +1433,9 @@ if (DIRECTO){
   if (S.gf){ marcarOpcion($("#gOpc"), S.gf); mostrar($("#gRevelar")); }
   if (S.gr) revelarG();
   // Calculadora, pasos y marcas
-  pintarCalc(); if (S.cr) calcular();
+  pintarCalc(); if (S.cr) calcular(true);
   pintarPasos(); pintarMarcas();
-  if (S.ml && S.u >= 11) marcasListas();
+  if (S.ml && S.u >= 11) marcasListas(true);
   actualizarBarra(); actualizarFlotante();
 })();
 </script>
