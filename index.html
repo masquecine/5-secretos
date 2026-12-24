@@ -892,7 +892,7 @@ const CONFIG = {
   claveMemoria: "mqc_leadmagnet_v1",
   claveOrigen: "mqc_leadmagnet_origen",
   trackUrl: "https://mqc-api.moisesramos-mentor.workers.dev/api/lm-track",
-  version: "1.3"
+  version: "1.4"
 };
 
 /* ---------- utilidades ---------- */
@@ -937,6 +937,9 @@ function trackLm(event, extra = {}){
       fetch(CONFIG.trackUrl, { method: "POST", body, keepalive: true }).catch(() => {});
     }
   }catch(e){}
+}
+function trackLmAnswers(patch){
+  trackLm("lm_answer", { lm_answers: patch });
 }
 function urlTest(){
   const u = CONFIG.urlCualificador;
@@ -1028,12 +1031,19 @@ function corregir(cont, correcta){
     b.classList.toggle("ko", b.dataset.v !== correcta && b.classList.contains("sel"));
   });
 }
-function opciones(id, clave, alElegir){
+function textoOpcion(b){
+  const copia = b.cloneNode(true);
+  const marca = $(".marca", copia);
+  if (marca) marca.remove();
+  return copia.textContent.trim().replace(/\s+/g, " ");
+}
+function opciones(id, clave, alElegir, claveRespuesta){
   const cont = $(id);
   $$("button", cont).forEach(b => b.addEventListener("click", () => {
     if (cont.classList.contains("bloq")) return;
     S[clave] = b.dataset.v; guardar();
     marcarOpcion(cont, b.dataset.v);
+    if (claveRespuesta) trackLmAnswers({ [claveRespuesta]: textoOpcion(b) });
     if (alElegir) alElegir(b.dataset.v);
   }));
 }
@@ -1064,8 +1074,8 @@ $("#kVer1").addEventListener("click", () => {
 $("#kVer2").addEventListener("click", () => {
   montaje($("#kPantalla2"), () => { setLbl($("#kVer2"), "↺ Volver a verla", "Toca aquí para repetirla"); mostrar($("#kP2")); });
 });
-opciones("#kOpc1", "k1", () => mostrar($("#kPaso2")));
-opciones("#kOpc2", "k2", () => mostrar($("#kRevelar")));
+opciones("#kOpc1", "k1", () => mostrar($("#kPaso2")), "kuleshov_1");
+opciones("#kOpc2", "k2", () => mostrar($("#kRevelar")), "kuleshov_2");
 function textoKuleshov(){
   if (!S.k1 || !S.k2) return "";
   if (S.k1 !== S.k2) return "Le has puesto dos emociones distintas a una cara que no se ha movido. La emoción no estaba en su cara. La has puesto tú.";
@@ -1085,7 +1095,7 @@ $("#kRevelar").addEventListener("click", revelarK);
 /* =========================================================
    SECRETO 2 · TITANIC
    ========================================================= */
-opciones("#tOpc", "ti", () => mostrar($("#tRevelar")));
+opciones("#tOpc", "ti", () => mostrar($("#tRevelar")), "titanic");
 function revelarT(){
   S.tr = 1; guardar();
   corregir($("#tOpc"), "c");
@@ -1102,7 +1112,7 @@ $("#tYT").href = "https://www.youtube.com/watch?v=" + CONFIG.audioTitanic;
 /* =========================================================
    SECRETO 3 · EL SEXTO SENTIDO
    ========================================================= */
-opciones("#xOpc", "sx", () => mostrar($("#xRevelar")));
+opciones("#xOpc", "sx", () => mostrar($("#xRevelar")), "sexto_sentido");
 function revelarX(){
   S.xr = 1; guardar();
   corregir($("#xOpc"), "color");
@@ -1123,7 +1133,7 @@ $("#xSpoilerBtn").addEventListener("click", () => {
 /* =========================================================
    SECRETO 4 · UP
    ========================================================= */
-opciones("#uOpc", "up", () => mostrar($("#uRevelar")));
+opciones("#uOpc", "up", () => mostrar($("#uRevelar")), "up");
 function revelarU(){
   S.ur = 1; guardar();
   corregir($("#uOpc"), "a");
@@ -1155,8 +1165,11 @@ function modoPadrino(m){
   }
 }
 $("#gVer").addEventListener("click", () => modoPadrino("ver"));
-$("#gSaltar").addEventListener("click", () => modoPadrino("saltar"));
-opciones("#gOpc", "gf", () => mostrar($("#gRevelar")));
+$("#gSaltar").addEventListener("click", () => {
+  trackLmAnswers({ padrino: "Prefiero no destripármela (sin spoiler)" });
+  modoPadrino("saltar");
+});
+opciones("#gOpc", "gf", () => mostrar($("#gRevelar")), "padrino");
 function revelarG(){
   S.gr = 1; guardar();
   corregir($("#gOpc"), "fuera");
@@ -1246,16 +1259,56 @@ function pintarCalc(){
   const f = $("#cFalta");
   if (falta.length && (S.cn > 0 || S.cd || S.cp)){ f.textContent = "Te falta decirme " + falta.join(", ") + "."; mostrar(f); } else ocultar(f);
 }
-$("#cMenos").addEventListener("click", () => { S.cn = Math.max(0, S.cn - 1); guardar(); pintarCalc(); });
-$("#cMas").addEventListener("click", () => { S.cn = Math.min(99, S.cn + 1); guardar(); pintarCalc(); });
-$$("#cDur button").forEach(b => b.addEventListener("click", () => { S.cd = b.dataset.v; guardar(); pintarCalc(); }));
-$$("#cPlat button").forEach(b => b.addEventListener("click", () => { S.cp = b.dataset.v; guardar(); pintarCalc(); }));
-$("#cCuota").addEventListener("input", e => { S.cc = e.target.value.replace(/[^0-9.,]/g, "").slice(0, 7); e.target.value = S.cc; guardar(); });
+function respuestasCalc(parcial, incluirPelis = false){
+  const respuestas = {};
+  if (!parcial || incluirPelis || S.cn){
+    respuestas.pelis_semana = S.cn;
+    respuestas.pelis_mes = Math.round((S.cn || 0) * 52 / 12);
+  }
+  const duraciones = { "1.5":"1h30", "2":"2h", "2+":"más de 2h" };
+  if (!parcial || S.cd) respuestas.duracion = duraciones[S.cd] || "";
+  if (!parcial || S.cp){
+    respuestas.plataforma = S.cp || "";
+    if (!parcial || S.cp !== "si" || S.cc || cuotaEditada){
+      respuestas.cuota = S.cp === "si" ? String(S.cc || "") : "";
+    }
+  }
+  return respuestas;
+}
+function trackCalcParcial(incluirPelis = false){
+  clearTimeout(cuotaTimer);
+  trackLmAnswers(respuestasCalc(true, incluirPelis));
+}
+$("#cMenos").addEventListener("click", () => {
+  const anterior = S.cn;
+  S.cn = Math.max(0, S.cn - 1);
+  if (S.cn !== anterior){ guardar(); pintarCalc(); trackCalcParcial(true); }
+});
+$("#cMas").addEventListener("click", () => {
+  const anterior = S.cn;
+  S.cn = Math.min(99, S.cn + 1);
+  if (S.cn !== anterior){ guardar(); pintarCalc(); trackCalcParcial(true); }
+});
+$$("#cDur button").forEach(b => b.addEventListener("click", () => { S.cd = b.dataset.v; guardar(); pintarCalc(); trackCalcParcial(); }));
+$$("#cPlat button").forEach(b => b.addEventListener("click", () => { S.cp = b.dataset.v; guardar(); pintarCalc(); trackCalcParcial(); }));
+let cuotaTimer;
+let cuotaEditada = false;
+$("#cCuota").addEventListener("input", e => {
+  S.cc = e.target.value.replace(/[^0-9.,]/g, "").slice(0, 7);
+  e.target.value = S.cc;
+  guardar();
+  cuotaEditada = true;
+  clearTimeout(cuotaTimer);
+  cuotaTimer = setTimeout(trackCalcParcial, 800);
+});
 const fmt = n => n.toLocaleString("es-ES", { maximumFractionDigits: 0 });
 function calcular(desdeRestaurar){
   if (S.cn < 1 || !S.cd || !S.cp) return;
   S.cr = 1; guardar();
-  if (!desdeRestaurar) trackLm("calc");
+  if (!desdeRestaurar){
+    clearTimeout(cuotaTimer);
+    trackLm("calc", { lm_answers: respuestasCalc(false) });
+  }
   const pelis = S.cn * 52;
   const mas = S.cd === "2+";
   const horasPeli = mas ? 2 : parseFloat(S.cd);
@@ -1288,11 +1341,20 @@ function pintarPasos(){
   $$(".check .caja").forEach((c,i) => c.textContent = S.pasos[i] ? "✓" : "");
   $("#pasosHechos").classList.toggle("oculto", S.pasos.reduce((a,b)=>a+b,0) < 3);
 }
-$$(".check").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.paso; S.pasos[i] = S.pasos[i] ? 0 : 1; guardar(); pintarPasos(); }));
+$$(".check").forEach(b => b.addEventListener("click", () => {
+  const i = +b.dataset.paso;
+  S.pasos[i] = S.pasos[i] ? 0 : 1;
+  guardar(); pintarPasos();
+  trackLmAnswers({ pasos_proxima_peli: S.pasos.reduce((a, paso) => a + paso, 0) });
+}));
 
 /* =========================================================
    MARCA LAS TUYAS
    ========================================================= */
+const FRASES = ["sin con quién comentarla", "busca análisis en internet", "se queda en me ha gustado", "otros ven cosas que no vio", "no sabe explicar lo que siente"];
+function frasesMarcadas(){
+  return FRASES.filter((frase, i) => S.marcas[i]);
+}
 function pintarMarcas(){
   $$("#marcas button").forEach(b => { const on = !!S.marcas[+b.dataset.m]; b.classList.toggle("on", on); $(".caja", b).textContent = on ? "✓" : ""; });
   const n = S.marcas.reduce((a,b)=>a+b,0);
@@ -1302,12 +1364,18 @@ function pintarMarcas(){
   else if (n >= 4) m = "Te lo digo claro: esto es justo lo que hacemos en Más Que Cine. Haz el test y salimos de dudas.";
   $("#msgMarcas").textContent = m;
 }
-$$("#marcas button").forEach(b => b.addEventListener("click", () => { if (S.ml) return; const i = +b.dataset.m; S.marcas[i] = S.marcas[i] ? 0 : 1; guardar(); pintarMarcas(); }));
+$$("#marcas button").forEach(b => b.addEventListener("click", () => {
+  if (S.ml) return;
+  const i = +b.dataset.m;
+  S.marcas[i] = S.marcas[i] ? 0 : 1;
+  guardar(); pintarMarcas();
+  const frases = frasesMarcadas();
+  trackLmAnswers({ frases, frases_count: frases.length });
+}));
 
 /* =========================================================
    FORMULARIO DE TALLY (respuestas sin nombre)
    ========================================================= */
-const FRASES = ["sin con quién comentarla", "busca análisis en internet", "se queda en me ha gustado", "otros ven cosas que no vio", "no sabe explicar lo que siente"];
 function urlTally(){
   const dur = { "1.5":"1h30", "2":"2h", "2+":"mas de 2h" }[S.cd] || "";
   const frases = FRASES.filter((f,i) => S.marcas[i]).join(", ") || "ninguna";
@@ -1349,7 +1417,10 @@ window.addEventListener("message", e => {
 });
 function marcasListas(desdeRestaurar){
   S.ml = 1; guardar();
-  if (!desdeRestaurar) trackLm("diagnostico");
+  if (!desdeRestaurar){
+    const frases = frasesMarcadas();
+    trackLm("diagnostico", { lm_answers: { frases, frases_count: frases.length } });
+  }
   $("#marcas").classList.add("bloq");
   ocultar($("#mListo"));
   if (DIRECTO){ abrir(12); return; }   // en modo directo no se envía nada
