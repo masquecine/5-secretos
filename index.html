@@ -164,11 +164,10 @@ p{margin:0 0 .85em}
 @keyframes polvo{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(130px,-10px)}}
 
 /* ---------- KULESHOV ---------- */
-.pantalla{position:relative;aspect-ratio:4/3;background:#0d0907;border:3px solid var(--naranja);border-radius:12px;overflow:hidden;margin:6px 0 14px}
-.pantalla svg.plano{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .12s linear}
-.pantalla svg.plano.ver{opacity:1}
-.pantalla .etq{position:absolute;left:10px;top:8px;font-size:.75rem;font-weight:700;background:rgba(26,18,16,.8);color:var(--naranja-claro);padding:3px 10px;border-radius:999px;z-index:2}
-.pantalla .reposo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--naranja-claro);font-weight:700;text-align:center;padding:20px;z-index:1}
+.tira-kuleshov{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 14px}
+.tira-kuleshov .cuadro{position:relative;aspect-ratio:4/3;background:#0d0907;border:2px solid var(--naranja);border-radius:8px;overflow:hidden}
+.tira-kuleshov .cuadro svg{display:block;width:100%;height:100%}
+.tira-kuleshov .etq{position:absolute;left:5px;top:5px;font-size:.65rem;font-weight:700;background:rgba(26,18,16,.85);color:var(--naranja-claro);padding:2px 7px;border-radius:999px;z-index:2;line-height:1.2}
 
 /* ---------- TITANIC ---------- */
 .barco{display:block;width:100%;max-width:420px;margin:4px auto 10px}
@@ -275,7 +274,7 @@ footer .ver{opacity:.6;margin-top:6px}
 <noscript><p style="padding:20px;background:#F4963E;color:#1A1210;font-weight:700">Para ver esta página necesitas activar JavaScript en tu navegador.</p></noscript>
 
 <div id="barra" aria-hidden="true">
-  <div class="in"><span class="paso" id="barraPaso">Paso 1 de 12</span><span class="sec" id="barraSec">🔍 0 de 5</span></div>
+  <div class="in"><span class="paso" id="barraPaso">Antes de empezar</span><span class="sec" id="barraSec">🔍 0 de 5</span></div>
   <div class="pista"><i id="barraPista"></i></div>
 </div>
 
@@ -361,45 +360,66 @@ footer .ver{opacity:.6;margin-top:6px}
     <p>Te voy a enseñar una escena de tres planos. Como en el cine: uno detrás de otro.</p>
     <p>Mírala bien.</p>
 
-    <div class="pantalla" id="kPantalla1">
-      <span class="etq oculto">Plano 1</span>
-      <div class="reposo">🎬 Toca el botón de abajo para ver la escena</div>
-      <!-- cara (inventada) -->
-      <svg class="plano p-cara" viewBox="0 0 400 300" aria-hidden="true">
-        <rect width="400" height="300" fill="#2A1E1A"/>
-        <rect x="0" y="230" width="400" height="70" fill="#231915"/>
-        <path d="M110 300 C 120 238, 160 222, 200 222 C 240 222, 280 238, 290 300 Z" fill="#5B3A2A"/>
-        <path d="M178 222 L200 252 L222 222 Z" fill="#F4963E"/>
-        <rect x="184" y="196" width="32" height="34" rx="8" fill="#E9C9A4"/>
-        <ellipse cx="200" cy="140" rx="62" ry="76" fill="#EFD3AF"/>
-        <path d="M138 128 C 136 78, 168 58, 202 58 C 240 58, 266 82, 262 128 C 254 104, 236 92, 204 92 C 172 92, 148 104, 138 128 Z" fill="#3B2A22"/>
-        <ellipse cx="138" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
-        <ellipse cx="262" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
-        <line x1="160" y1="124" x2="186" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
-        <line x1="214" y1="124" x2="240" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
-        <ellipse cx="173" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
-        <ellipse cx="227" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
-        <path d="M200 146 L194 172 L204 174" fill="none" stroke="#B98B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="184" y1="190" x2="216" y2="190" stroke="#8C5A44" stroke-width="4.5" stroke-linecap="round"/>
-      </svg>
-      <!-- plato de sopa -->
-      <svg class="plano p-obj" viewBox="0 0 400 300" aria-hidden="true">
-        <rect width="400" height="300" fill="#2A1E1A"/>
-        <rect x="0" y="190" width="400" height="110" fill="#5B3A2A"/>
-        <ellipse cx="200" cy="196" rx="130" ry="30" fill="#F5ECD9"/>
-        <path d="M100 176 C 100 236, 300 236, 300 176 Z" fill="#F5ECD9"/>
-        <ellipse cx="200" cy="176" rx="100" ry="22" fill="#E8DCC3"/>
-        <ellipse cx="200" cy="178" rx="88" ry="17" fill="#F4963E"/>
-        <circle cx="178" cy="176" r="5" fill="#F9B761"/><circle cx="214" cy="181" r="4" fill="#F9B761"/><circle cx="236" cy="174" r="3.5" fill="#F9B761"/>
-        <path d="M296 196 L360 150" stroke="#C9B9A0" stroke-width="7" stroke-linecap="round"/>
-        <g fill="none" stroke="#F5ECD9" stroke-width="4" stroke-linecap="round" opacity=".55">
-          <path d="M172 140 C 160 120, 186 108, 172 86"/><path d="M204 136 C 192 114, 218 102, 204 78"/><path d="M234 140 C 222 120, 248 108, 234 88"/>
-        </g>
-      </svg>
+    <div class="tira-kuleshov" id="kPantalla1">
+      <div class="cuadro">
+        <span class="etq">Plano 1</span>
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <rect width="400" height="300" fill="#2A1E1A"/>
+          <rect x="0" y="230" width="400" height="70" fill="#231915"/>
+          <path d="M110 300 C 120 238, 160 222, 200 222 C 240 222, 280 238, 290 300 Z" fill="#5B3A2A"/>
+          <path d="M178 222 L200 252 L222 222 Z" fill="#F4963E"/>
+          <rect x="184" y="196" width="32" height="34" rx="8" fill="#E9C9A4"/>
+          <ellipse cx="200" cy="140" rx="62" ry="76" fill="#EFD3AF"/>
+          <path d="M138 128 C 136 78, 168 58, 202 58 C 240 58, 266 82, 262 128 C 254 104, 236 92, 204 92 C 172 92, 148 104, 138 128 Z" fill="#3B2A22"/>
+          <ellipse cx="138" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+          <ellipse cx="262" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+          <line x1="160" y1="124" x2="186" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+          <line x1="214" y1="124" x2="240" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="173" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+          <ellipse cx="227" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+          <path d="M200 146 L194 172 L204 174" fill="none" stroke="#B98B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="184" y1="190" x2="216" y2="190" stroke="#8C5A44" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="cuadro">
+        <span class="etq">Plano 2</span>
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <rect width="400" height="300" fill="#2A1E1A"/>
+          <rect x="0" y="190" width="400" height="110" fill="#5B3A2A"/>
+          <ellipse cx="200" cy="196" rx="130" ry="30" fill="#F5ECD9"/>
+          <path d="M100 176 C 100 236, 300 236, 300 176 Z" fill="#F5ECD9"/>
+          <ellipse cx="200" cy="176" rx="100" ry="22" fill="#E8DCC3"/>
+          <ellipse cx="200" cy="178" rx="88" ry="17" fill="#F4963E"/>
+          <circle cx="178" cy="176" r="5" fill="#F9B761"/><circle cx="214" cy="181" r="4" fill="#F9B761"/><circle cx="236" cy="174" r="3.5" fill="#F9B761"/>
+          <path d="M296 196 L360 150" stroke="#C9B9A0" stroke-width="7" stroke-linecap="round"/>
+          <g fill="none" stroke="#F5ECD9" stroke-width="4" stroke-linecap="round" opacity=".55">
+            <path d="M172 140 C 160 120, 186 108, 172 86"/><path d="M204 136 C 192 114, 218 102, 204 78"/><path d="M234 140 C 222 120, 248 108, 234 88"/>
+          </g>
+        </svg>
+      </div>
+      <div class="cuadro">
+        <span class="etq">Plano 3</span>
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <rect width="400" height="300" fill="#2A1E1A"/>
+          <rect x="0" y="230" width="400" height="70" fill="#231915"/>
+          <path d="M110 300 C 120 238, 160 222, 200 222 C 240 222, 280 238, 290 300 Z" fill="#5B3A2A"/>
+          <path d="M178 222 L200 252 L222 222 Z" fill="#F4963E"/>
+          <rect x="184" y="196" width="32" height="34" rx="8" fill="#E9C9A4"/>
+          <ellipse cx="200" cy="140" rx="62" ry="76" fill="#EFD3AF"/>
+          <path d="M138 128 C 136 78, 168 58, 202 58 C 240 58, 266 82, 262 128 C 254 104, 236 92, 204 92 C 172 92, 148 104, 138 128 Z" fill="#3B2A22"/>
+          <ellipse cx="138" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+          <ellipse cx="262" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+          <line x1="160" y1="124" x2="186" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+          <line x1="214" y1="124" x2="240" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="173" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+          <ellipse cx="227" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+          <path d="M200 146 L194 172 L204 174" fill="none" stroke="#B98B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="184" y1="190" x2="216" y2="190" stroke="#8C5A44" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+      </div>
     </div>
-    <button class="btn" type="button" id="kVer1"><span class="lbl">▶ Ver la escena</span><span class="toca">👆 Toca aquí para verla</span></button>
 
-    <div id="kP1" class="oculto">
+    <div id="kP1">
       <p class="pregunta">¿Qué siente este hombre?</p>
     <p class="toque">👆 Toca tu respuesta</p>
       <div class="opc" id="kOpc1" data-q="k1">
@@ -411,51 +431,73 @@ footer .ver{opacity:.6;margin-top:6px}
 
     <div id="kPaso2" class="oculto">
       <p style="margin-top:22px">Ahora, otra escena. Mismo hombre.</p>
-      <button class="btn" type="button" id="kVer2"><span class="lbl">▶ Ver la segunda escena</span><span class="toca">👆 Toca aquí para verla</span></button>
-      <div class="pantalla" id="kPantalla2" style="margin-top:16px">
-        <span class="etq oculto">Plano 1</span>
-        <div class="reposo">🎬 Toca el botón de arriba para ver la escena</div>
-        <svg class="plano p-cara" viewBox="0 0 400 300" aria-hidden="true">
-        <rect width="400" height="300" fill="#2A1E1A"/>
-        <rect x="0" y="230" width="400" height="70" fill="#231915"/>
-        <path d="M110 300 C 120 238, 160 222, 200 222 C 240 222, 280 238, 290 300 Z" fill="#5B3A2A"/>
-        <path d="M178 222 L200 252 L222 222 Z" fill="#F4963E"/>
-        <rect x="184" y="196" width="32" height="34" rx="8" fill="#E9C9A4"/>
-        <ellipse cx="200" cy="140" rx="62" ry="76" fill="#EFD3AF"/>
-        <path d="M138 128 C 136 78, 168 58, 202 58 C 240 58, 266 82, 262 128 C 254 104, 236 92, 204 92 C 172 92, 148 104, 138 128 Z" fill="#3B2A22"/>
-        <ellipse cx="138" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
-        <ellipse cx="262" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
-        <line x1="160" y1="124" x2="186" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
-        <line x1="214" y1="124" x2="240" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
-        <ellipse cx="173" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
-        <ellipse cx="227" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
-        <path d="M200 146 L194 172 L204 174" fill="none" stroke="#B98B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="184" y1="190" x2="216" y2="190" stroke="#8C5A44" stroke-width="4.5" stroke-linecap="round"/>
-      </svg>
-        <svg class="plano p-obj" viewBox="0 0 400 300" aria-hidden="true">
-        <rect width="400" height="300" fill="#1E1512"/>
-        <rect x="0" y="222" width="400" height="78" fill="#2A1E1A"/>
-        <path d="M70 196 L120 156 L310 156 L340 196 L310 236 L120 236 Z" fill="#6B4A35"/>
-        <path d="M70 196 L120 156 L310 156 L340 196 Z" fill="#7C5740"/>
-        <line x1="120" y1="196" x2="320" y2="196" stroke="#4A3122" stroke-width="3"/>
-        <circle cx="300" cy="196" r="5" fill="#C9B9A0"/><circle cx="140" cy="196" r="5" fill="#C9B9A0"/>
-        <rect x="42" y="132" width="12" height="70" rx="3" fill="#F5ECD9"/>
-        <path d="M48 112 C 40 122, 44 130, 48 132 C 52 130, 56 122, 48 112 Z" fill="#F9B761"/>
-        <rect x="350" y="132" width="12" height="70" rx="3" fill="#F5ECD9"/>
-        <path d="M356 112 C 348 122, 352 130, 356 132 C 360 130, 364 122, 356 112 Z" fill="#F9B761"/>
-      </svg>
+      <div class="tira-kuleshov" id="kPantalla2">
+        <div class="cuadro">
+          <span class="etq">Plano 1</span>
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <rect width="400" height="300" fill="#2A1E1A"/>
+            <rect x="0" y="230" width="400" height="70" fill="#231915"/>
+            <path d="M110 300 C 120 238, 160 222, 200 222 C 240 222, 280 238, 290 300 Z" fill="#5B3A2A"/>
+            <path d="M178 222 L200 252 L222 222 Z" fill="#F4963E"/>
+            <rect x="184" y="196" width="32" height="34" rx="8" fill="#E9C9A4"/>
+            <ellipse cx="200" cy="140" rx="62" ry="76" fill="#EFD3AF"/>
+            <path d="M138 128 C 136 78, 168 58, 202 58 C 240 58, 266 82, 262 128 C 254 104, 236 92, 204 92 C 172 92, 148 104, 138 128 Z" fill="#3B2A22"/>
+            <ellipse cx="138" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+            <ellipse cx="262" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+            <line x1="160" y1="124" x2="186" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+            <line x1="214" y1="124" x2="240" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="173" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+            <ellipse cx="227" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+            <path d="M200 146 L194 172 L204 174" fill="none" stroke="#B98B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="184" y1="190" x2="216" y2="190" stroke="#8C5A44" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="cuadro">
+          <span class="etq">Plano 2</span>
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <rect width="400" height="300" fill="#1E1512"/>
+            <rect x="0" y="222" width="400" height="78" fill="#2A1E1A"/>
+            <path d="M70 196 L120 156 L310 156 L340 196 L310 236 L120 236 Z" fill="#6B4A35"/>
+            <path d="M70 196 L120 156 L310 156 L340 196 Z" fill="#7C5740"/>
+            <line x1="120" y1="196" x2="320" y2="196" stroke="#4A3122" stroke-width="3"/>
+            <circle cx="300" cy="196" r="5" fill="#C9B9A0"/><circle cx="140" cy="196" r="5" fill="#C9B9A0"/>
+            <rect x="42" y="132" width="12" height="70" rx="3" fill="#F5ECD9"/>
+            <path d="M48 112 C 40 122, 44 130, 48 132 C 52 130, 56 122, 48 112 Z" fill="#F9B761"/>
+            <rect x="350" y="132" width="12" height="70" rx="3" fill="#F5ECD9"/>
+            <path d="M356 112 C 348 122, 352 130, 356 132 C 360 130, 364 122, 356 112 Z" fill="#F9B761"/>
+          </svg>
+        </div>
+        <div class="cuadro">
+          <span class="etq">Plano 3</span>
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <rect width="400" height="300" fill="#2A1E1A"/>
+            <rect x="0" y="230" width="400" height="70" fill="#231915"/>
+            <path d="M110 300 C 120 238, 160 222, 200 222 C 240 222, 280 238, 290 300 Z" fill="#5B3A2A"/>
+            <path d="M178 222 L200 252 L222 222 Z" fill="#F4963E"/>
+            <rect x="184" y="196" width="32" height="34" rx="8" fill="#E9C9A4"/>
+            <ellipse cx="200" cy="140" rx="62" ry="76" fill="#EFD3AF"/>
+            <path d="M138 128 C 136 78, 168 58, 202 58 C 240 58, 266 82, 262 128 C 254 104, 236 92, 204 92 C 172 92, 148 104, 138 128 Z" fill="#3B2A22"/>
+            <ellipse cx="138" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+            <ellipse cx="262" cy="146" rx="9" ry="14" fill="#E9C9A4"/>
+            <line x1="160" y1="124" x2="186" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+            <line x1="214" y1="124" x2="240" y2="124" stroke="#3B2A22" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="173" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+            <ellipse cx="227" cy="141" rx="6" ry="6.5" fill="#1A1210"/>
+            <path d="M200 146 L194 172 L204 174" fill="none" stroke="#B98B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="184" y1="190" x2="216" y2="190" stroke="#8C5A44" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
-    </div>
 
-    <div id="kP2" class="oculto">
-      <p class="pregunta">¿Y ahora? ¿Qué siente?</p>
-    <p class="toque">👆 Toca tu respuesta</p>
-      <div class="opc" id="kOpc2" data-q="k2">
-        <button type="button" data-v="hambre"><span class="marca">A</span>Hambre</button>
-        <button type="button" data-v="pena"><span class="marca">B</span>Pena</button>
-        <button type="button" data-v="nada"><span class="marca">C</span>Nada</button>
+      <div id="kP2">
+        <p class="pregunta">¿Y ahora? ¿Qué siente?</p>
+      <p class="toque">👆 Toca tu respuesta</p>
+        <div class="opc" id="kOpc2" data-q="k2">
+          <button type="button" data-v="hambre"><span class="marca">A</span>Hambre</button>
+          <button type="button" data-v="pena"><span class="marca">B</span>Pena</button>
+          <button type="button" data-v="nada"><span class="marca">C</span>Nada</button>
+        </div>
       </div>
-      <button class="btn oculto" type="button" id="kRevelar"><span class="lbl">Ver lo que no viste</span><span class="toca">👆 Toca aquí para descubrirlo</span></button>
     </div>
 
     <div class="revela" id="kRev">
@@ -853,7 +895,7 @@ footer .ver{opacity:.6;margin-top:6px}
       <p><strong>PD:</strong> ¿Te acuerdas del hombre de la sopa?</p>
       <p>Su cara no cambió ni una línea. Lo que cambió fue lo que sabías de lo que estaba mirando.</p>
       <p>Con las pelis pasa igual: cuando sabes lo que esconden, ya no las ves igual.</p>
-      <p><a class="cta-link" href="https://masquecine.github.io/es-para-ti/?origen=leadmagnet">👆 Toca aquí para hacer el test →</a></p>
+      <p><a class="cta-link" href="https://masquecine.github.io/es-para-ti/?origen=leadmagnet">👉 Toca aquí para hacer el test →</a></p>
     </div>
   </div></div>
 </section>
@@ -892,7 +934,7 @@ const CONFIG = {
   claveMemoria: "mqc_leadmagnet_v1",
   claveOrigen: "mqc_leadmagnet_origen",
   trackUrl: "https://mqc-api.moisesramos-mentor.workers.dev/api/lm-track",
-  version: "1.4"
+  version: "1.5"
 };
 
 /* ---------- utilidades ---------- */
@@ -937,9 +979,6 @@ function trackLm(event, extra = {}){
       fetch(CONFIG.trackUrl, { method: "POST", body, keepalive: true }).catch(() => {});
     }
   }catch(e){}
-}
-function trackLmAnswers(patch){
-  trackLm("lm_answer", { lm_answers: patch });
 }
 function urlTest(){
   const u = CONFIG.urlCualificador;
@@ -989,7 +1028,8 @@ function abrir(n, opts={}){
 function actualizarBarra(){
   const b = $("#barra");
   if (S.u >= 1) b.classList.add("on");
-  $("#barraPaso").textContent = "Paso " + S.u + " de " + TOTAL + " · " + NOMBRES[S.u];
+  const titulo = NOMBRES[S.u] || "Antes de empezar";
+  $("#barraPaso").textContent = (S.u >= 2 && S.u <= 6) ? "Secreto " + (S.u - 1) + " de 5 · " + titulo : titulo;
   const n = S.sec.reduce((a,b)=>a+b,0);
   $("#barraSec").textContent = "🔍 " + n + " de 5";
   $("#barraPista").style.width = (S.u / TOTAL * 100) + "%";
@@ -1031,19 +1071,12 @@ function corregir(cont, correcta){
     b.classList.toggle("ko", b.dataset.v !== correcta && b.classList.contains("sel"));
   });
 }
-function textoOpcion(b){
-  const copia = b.cloneNode(true);
-  const marca = $(".marca", copia);
-  if (marca) marca.remove();
-  return copia.textContent.trim().replace(/\s+/g, " ");
-}
-function opciones(id, clave, alElegir, claveRespuesta){
+function opciones(id, clave, alElegir){
   const cont = $(id);
   $$("button", cont).forEach(b => b.addEventListener("click", () => {
     if (cont.classList.contains("bloq")) return;
     S[clave] = b.dataset.v; guardar();
     marcarOpcion(cont, b.dataset.v);
-    if (claveRespuesta) trackLmAnswers({ [claveRespuesta]: textoOpcion(b) });
     if (alElegir) alElegir(b.dataset.v);
   }));
 }
@@ -1051,31 +1084,8 @@ function opciones(id, clave, alElegir, claveRespuesta){
 /* =========================================================
    SECRETO 1 · KULESHOV
    ========================================================= */
-let montando = false;
-function verPlano(pant, cual, etq){
-  $$(".plano", pant).forEach(p => p.classList.toggle("ver", p.classList.contains(cual)));
-  const e = $(".etq", pant); mostrar(e); e.textContent = etq;
-}
-function montaje(pant, alAcabar){
-  if (montando) return;
-  montando = true;
-  ocultar($(".reposo", pant));
-  // que la pantalla quede a la vista mientras se ve la escena
-  pant.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-  const t = 1600;
-  verPlano(pant, "p-cara", "Plano 1");
-  setTimeout(() => verPlano(pant, "p-obj", "Plano 2"), t);
-  setTimeout(() => verPlano(pant, "p-cara", "Plano 3"), t*2);
-  setTimeout(() => { montando = false; alAcabar(); }, t*3);
-}
-$("#kVer1").addEventListener("click", () => {
-  montaje($("#kPantalla1"), () => { setLbl($("#kVer1"), "↺ Volver a verla", "Toca aquí para repetirla"); mostrar($("#kP1")); });
-});
-$("#kVer2").addEventListener("click", () => {
-  montaje($("#kPantalla2"), () => { setLbl($("#kVer2"), "↺ Volver a verla", "Toca aquí para repetirla"); mostrar($("#kP2")); });
-});
-opciones("#kOpc1", "k1", () => mostrar($("#kPaso2")), "kuleshov_1");
-opciones("#kOpc2", "k2", () => mostrar($("#kRevelar")), "kuleshov_2");
+opciones("#kOpc1", "k1", () => mostrar($("#kPaso2")));
+opciones("#kOpc2", "k2", () => revelarK());
 function textoKuleshov(){
   if (!S.k1 || !S.k2) return "";
   if (S.k1 !== S.k2) return "Le has puesto dos emociones distintas a una cara que no se ha movido. La emoción no estaba en su cara. La has puesto tú.";
@@ -1086,16 +1096,14 @@ function revelarK(){
   $("#kTexto").textContent = textoKuleshov();
   $("#kRev").classList.add("on");
   $("#kOpc1").classList.add("bloq"); $("#kOpc2").classList.add("bloq");
-  ocultar($("#kRevelar"));
   mostrar($("#sig3"));
   descubrir(0);
 }
-$("#kRevelar").addEventListener("click", revelarK);
 
 /* =========================================================
    SECRETO 2 · TITANIC
    ========================================================= */
-opciones("#tOpc", "ti", () => mostrar($("#tRevelar")), "titanic");
+opciones("#tOpc", "ti", () => mostrar($("#tRevelar")));
 function revelarT(){
   S.tr = 1; guardar();
   corregir($("#tOpc"), "c");
@@ -1112,7 +1120,7 @@ $("#tYT").href = "https://www.youtube.com/watch?v=" + CONFIG.audioTitanic;
 /* =========================================================
    SECRETO 3 · EL SEXTO SENTIDO
    ========================================================= */
-opciones("#xOpc", "sx", () => mostrar($("#xRevelar")), "sexto_sentido");
+opciones("#xOpc", "sx", () => mostrar($("#xRevelar")));
 function revelarX(){
   S.xr = 1; guardar();
   corregir($("#xOpc"), "color");
@@ -1133,7 +1141,7 @@ $("#xSpoilerBtn").addEventListener("click", () => {
 /* =========================================================
    SECRETO 4 · UP
    ========================================================= */
-opciones("#uOpc", "up", () => mostrar($("#uRevelar")), "up");
+opciones("#uOpc", "up", () => mostrar($("#uRevelar")));
 function revelarU(){
   S.ur = 1; guardar();
   corregir($("#uOpc"), "a");
@@ -1165,11 +1173,8 @@ function modoPadrino(m){
   }
 }
 $("#gVer").addEventListener("click", () => modoPadrino("ver"));
-$("#gSaltar").addEventListener("click", () => {
-  trackLmAnswers({ padrino: "Prefiero no destripármela (sin spoiler)" });
-  modoPadrino("saltar");
-});
-opciones("#gOpc", "gf", () => mostrar($("#gRevelar")), "padrino");
+$("#gSaltar").addEventListener("click", () => modoPadrino("saltar"));
+opciones("#gOpc", "gf", () => mostrar($("#gRevelar")));
 function revelarG(){
   S.gr = 1; guardar();
   corregir($("#gOpc"), "fuera");
@@ -1259,56 +1264,16 @@ function pintarCalc(){
   const f = $("#cFalta");
   if (falta.length && (S.cn > 0 || S.cd || S.cp)){ f.textContent = "Te falta decirme " + falta.join(", ") + "."; mostrar(f); } else ocultar(f);
 }
-function respuestasCalc(parcial, incluirPelis = false){
-  const respuestas = {};
-  if (!parcial || incluirPelis || S.cn){
-    respuestas.pelis_semana = S.cn;
-    respuestas.pelis_mes = Math.round((S.cn || 0) * 52 / 12);
-  }
-  const duraciones = { "1.5":"1h30", "2":"2h", "2+":"más de 2h" };
-  if (!parcial || S.cd) respuestas.duracion = duraciones[S.cd] || "";
-  if (!parcial || S.cp){
-    respuestas.plataforma = S.cp || "";
-    if (!parcial || S.cp !== "si" || S.cc || cuotaEditada){
-      respuestas.cuota = S.cp === "si" ? String(S.cc || "") : "";
-    }
-  }
-  return respuestas;
-}
-function trackCalcParcial(incluirPelis = false){
-  clearTimeout(cuotaTimer);
-  trackLmAnswers(respuestasCalc(true, incluirPelis));
-}
-$("#cMenos").addEventListener("click", () => {
-  const anterior = S.cn;
-  S.cn = Math.max(0, S.cn - 1);
-  if (S.cn !== anterior){ guardar(); pintarCalc(); trackCalcParcial(true); }
-});
-$("#cMas").addEventListener("click", () => {
-  const anterior = S.cn;
-  S.cn = Math.min(99, S.cn + 1);
-  if (S.cn !== anterior){ guardar(); pintarCalc(); trackCalcParcial(true); }
-});
-$$("#cDur button").forEach(b => b.addEventListener("click", () => { S.cd = b.dataset.v; guardar(); pintarCalc(); trackCalcParcial(); }));
-$$("#cPlat button").forEach(b => b.addEventListener("click", () => { S.cp = b.dataset.v; guardar(); pintarCalc(); trackCalcParcial(); }));
-let cuotaTimer;
-let cuotaEditada = false;
-$("#cCuota").addEventListener("input", e => {
-  S.cc = e.target.value.replace(/[^0-9.,]/g, "").slice(0, 7);
-  e.target.value = S.cc;
-  guardar();
-  cuotaEditada = true;
-  clearTimeout(cuotaTimer);
-  cuotaTimer = setTimeout(trackCalcParcial, 800);
-});
+$("#cMenos").addEventListener("click", () => { S.cn = Math.max(0, S.cn - 1); guardar(); pintarCalc(); });
+$("#cMas").addEventListener("click", () => { S.cn = Math.min(99, S.cn + 1); guardar(); pintarCalc(); });
+$$("#cDur button").forEach(b => b.addEventListener("click", () => { S.cd = b.dataset.v; guardar(); pintarCalc(); }));
+$$("#cPlat button").forEach(b => b.addEventListener("click", () => { S.cp = b.dataset.v; guardar(); pintarCalc(); }));
+$("#cCuota").addEventListener("input", e => { S.cc = e.target.value.replace(/[^0-9.,]/g, "").slice(0, 7); e.target.value = S.cc; guardar(); });
 const fmt = n => n.toLocaleString("es-ES", { maximumFractionDigits: 0 });
 function calcular(desdeRestaurar){
   if (S.cn < 1 || !S.cd || !S.cp) return;
   S.cr = 1; guardar();
-  if (!desdeRestaurar){
-    clearTimeout(cuotaTimer);
-    trackLm("calc", { lm_answers: respuestasCalc(false) });
-  }
+  if (!desdeRestaurar) trackLm("calc");
   const pelis = S.cn * 52;
   const mas = S.cd === "2+";
   const horasPeli = mas ? 2 : parseFloat(S.cd);
@@ -1341,20 +1306,11 @@ function pintarPasos(){
   $$(".check .caja").forEach((c,i) => c.textContent = S.pasos[i] ? "✓" : "");
   $("#pasosHechos").classList.toggle("oculto", S.pasos.reduce((a,b)=>a+b,0) < 3);
 }
-$$(".check").forEach(b => b.addEventListener("click", () => {
-  const i = +b.dataset.paso;
-  S.pasos[i] = S.pasos[i] ? 0 : 1;
-  guardar(); pintarPasos();
-  trackLmAnswers({ pasos_proxima_peli: S.pasos.reduce((a, paso) => a + paso, 0) });
-}));
+$$(".check").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.paso; S.pasos[i] = S.pasos[i] ? 0 : 1; guardar(); pintarPasos(); }));
 
 /* =========================================================
    MARCA LAS TUYAS
    ========================================================= */
-const FRASES = ["sin con quién comentarla", "busca análisis en internet", "se queda en me ha gustado", "otros ven cosas que no vio", "no sabe explicar lo que siente"];
-function frasesMarcadas(){
-  return FRASES.filter((frase, i) => S.marcas[i]);
-}
 function pintarMarcas(){
   $$("#marcas button").forEach(b => { const on = !!S.marcas[+b.dataset.m]; b.classList.toggle("on", on); $(".caja", b).textContent = on ? "✓" : ""; });
   const n = S.marcas.reduce((a,b)=>a+b,0);
@@ -1364,18 +1320,12 @@ function pintarMarcas(){
   else if (n >= 4) m = "Te lo digo claro: esto es justo lo que hacemos en Más Que Cine. Haz el test y salimos de dudas.";
   $("#msgMarcas").textContent = m;
 }
-$$("#marcas button").forEach(b => b.addEventListener("click", () => {
-  if (S.ml) return;
-  const i = +b.dataset.m;
-  S.marcas[i] = S.marcas[i] ? 0 : 1;
-  guardar(); pintarMarcas();
-  const frases = frasesMarcadas();
-  trackLmAnswers({ frases, frases_count: frases.length });
-}));
+$$("#marcas button").forEach(b => b.addEventListener("click", () => { if (S.ml) return; const i = +b.dataset.m; S.marcas[i] = S.marcas[i] ? 0 : 1; guardar(); pintarMarcas(); }));
 
 /* =========================================================
    FORMULARIO DE TALLY (respuestas sin nombre)
    ========================================================= */
+const FRASES = ["sin con quién comentarla", "busca análisis en internet", "se queda en me ha gustado", "otros ven cosas que no vio", "no sabe explicar lo que siente"];
 function urlTally(){
   const dur = { "1.5":"1h30", "2":"2h", "2+":"mas de 2h" }[S.cd] || "";
   const frases = FRASES.filter((f,i) => S.marcas[i]).join(", ") || "ninguna";
@@ -1417,10 +1367,7 @@ window.addEventListener("message", e => {
 });
 function marcasListas(desdeRestaurar){
   S.ml = 1; guardar();
-  if (!desdeRestaurar){
-    const frases = frasesMarcadas();
-    trackLm("diagnostico", { lm_answers: { frases, frases_count: frases.length } });
-  }
+  if (!desdeRestaurar) trackLm("diagnostico");
   $("#marcas").classList.add("bloq");
   ocultar($("#mListo"));
   if (DIRECTO){ abrir(12); return; }   // en modo directo no se envía nada
@@ -1487,9 +1434,9 @@ if (DIRECTO){
   }
   if (S.u >= 3 || S.u >= 6) { /* el YouTube se carga al revelar */ }
   // Kuleshov
-  if (S.k1){ mostrar($("#kP1")); marcarOpcion($("#kOpc1"), S.k1); mostrar($("#kPaso2")); setLbl($("#kVer1"), "↺ Volver a verla", "Toca aquí para repetirla"); }
-  if (S.k2){ mostrar($("#kP2")); marcarOpcion($("#kOpc2"), S.k2); setLbl($("#kVer2"), "↺ Volver a verla", "Toca aquí para repetirla"); mostrar($("#kRevelar")); }
-  if (S.kr) revelarK();
+  if (S.k1){ marcarOpcion($("#kOpc1"), S.k1); mostrar($("#kPaso2")); }
+  if (S.k2){ marcarOpcion($("#kOpc2"), S.k2); }
+  if (S.kr || S.k2) revelarK();
   // Titanic
   if (S.ti){ marcarOpcion($("#tOpc"), S.ti); mostrar($("#tRevelar")); }
   if (S.tr) revelarT();
